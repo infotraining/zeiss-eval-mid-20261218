@@ -10,16 +10,14 @@ using namespace Solution;
 
 TEST(AtScopeExitTest, AtScopeExitExecutesGuardWhenScopeEnds)
 {
-    FAIL(); // Remove this line and uncomment the following code to enable the test
+    bool executed = false;
 
-    // bool executed = false;
+    {
+        auto scope_guard = at_scope_exit([&executed] { executed = true; });
+        EXPECT_FALSE(executed);
+    }
 
-    // {
-    //     auto scope_guard = at_scope_exit([&executed] { executed = true; });
-    //     EXPECT_FALSE(executed);
-    // }
-
-    // EXPECT_TRUE(executed);   
+    EXPECT_TRUE(executed);   
 }
 
 TEST(AtScopeExitTest, AtScopeExitDoesNotExecuteGuardBeforeScopeEnds)
@@ -27,7 +25,9 @@ TEST(AtScopeExitTest, AtScopeExitDoesNotExecuteGuardBeforeScopeEnds)
     std::vector<int> values{1, 2, 3};
 
     {
-        // TODO: Implement the scope guard to restore the original state of 'values' when the scope ends
+        auto raii = at_scope_exit([&values, backup = values]() mutable {
+            values.swap(backup);
+        });
 
         values.push_back(4);
         values.push_back(5);
@@ -38,3 +38,19 @@ TEST(AtScopeExitTest, AtScopeExitDoesNotExecuteGuardBeforeScopeEnds)
 
     EXPECT_EQ(values, (std::vector<int>{1, 2, 3}));
 }                                   
+
+TEST(AtScopeExitTest, UB)
+{
+    {
+        int* ptr = new int(42);
+
+        auto mem_guard = at_scope_exit([ptr] {
+            delete ptr;
+        });
+
+        // auto evil_guard = mem_guard;
+
+        if (ptr)
+            std::cout << *ptr << std::endl;
+    }
+}

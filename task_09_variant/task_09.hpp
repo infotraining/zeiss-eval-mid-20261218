@@ -1,10 +1,22 @@
 #pragma once
 
-#include <memory>
-#include <vector>
-#include <variant>
+#include <exception>
 #include <functional>
+#include <memory>
 #include <stdexcept>
+#include <type_traits>
+#include <variant>
+
+inline namespace MN
+{ 
+    template <typename... T>
+    struct Visitor : T...
+    {
+        using T::operator()...;
+    };
+
+    template <typename... T>
+    Visitor(T...) -> Visitor<T...>;
 
     template <typename TFunc>
     class PackagedFunction
@@ -32,12 +44,18 @@
 
         TResult get()
         {
-            // TODO: Implement the get() method visiting a variant
-
-            auto todo = []() { throw std::runtime_error("Unimplemented!!!"); }; 
-            todo();
-
-            return TResult{};
+            return std::visit(
+                Visitor{
+                    [](std::monostate) -> TResult {
+                        throw std::logic_error("PackagedFunction::get() called before run()");
+                    },
+                    [](const TResult& value) -> TResult {
+                        return value;
+                    },
+                    [](const std::exception_ptr& eptr) -> TResult {
+                        std::rethrow_exception(eptr);
+                    }},
+                result_);
         }
     };
-
+}

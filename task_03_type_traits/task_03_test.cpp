@@ -10,10 +10,8 @@ using namespace Solution;
 
 TEST(IsOwningPointerTest, RawPointers)
 {
-    FAIL() << "Remove this line and uncomment the test";
-
-    // EXPECT_FALSE(IsOwner_v<int*>);
-    // EXPECT_FALSE(IsOwner_v<const int*>);
+    EXPECT_FALSE(IsOwner_v<int*>);
+    EXPECT_FALSE(IsOwner_v<const int*>);
 }
 
 TEST(IsOwningPointerTest, UniquePtr)
@@ -65,21 +63,17 @@ TEST(UseWithoutMemoryLeak, RawPointer)
 
 TEST(UseWithoutMemoryLeak, UniquePtr)
 {
-    FAIL() << "Remove this line and uncomment the test";
+    bool destroyed = false;
+    auto recorder = std::make_unique<DestructorRecorder>(destroyed);
+    use_without_memory_leak(std::move(recorder));
 
-    // bool destroyed = false;
-    // auto recorder = std::make_unique<DestructorRecorder>(destroyed);
-    // use_without_memory_leak(std::move(recorder));
-
-    // EXPECT_TRUE(destroyed);
+    EXPECT_TRUE(destroyed);
 }
 
 TEST(UseWithoutMemoryLeak, SharedPtr)
 {
-    FAIL() << "Remove this line and uncomment the test";
-
-    // bool destroyed = false;
-    // auto recorder = std::make_shared<DestructorRecorder>(destroyed);
-    // use_without_memory_leak(std::move(recorder));
-    // EXPECT_TRUE(destroyed);
+    bool destroyed = false;
+    auto recorder = std::make_shared<DestructorRecorder>(destroyed);
+    use_without_memory_leak(std::move(recorder));
+    EXPECT_TRUE(destroyed);
 }
